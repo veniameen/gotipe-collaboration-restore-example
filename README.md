@@ -1,0 +1,77 @@
+# GoTipe: restore a collaborative document before input
+
+A small Node example for an application that already has a Markdown document and wants to resume shared editing. It creates two headless GoTipe WASM editors from one baseline, saves an offline edit to a file, reopens it under a new peer ID, and exchanges updates.
+
+The useful distinction is between the document you render and the state you need to resume collaboration. Keep the original `baseline`, the stored CRDT updates and the host's `generation` together. Restore those updates before enabling input.
+
+## Run
+
+Tested with Node **24.12.0** and npm **11.6.2**. From this directory:
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm test
+npm start
+```
+
+No cloud account, API key, browser or running server is required. The four GoTipe dependencies are pinned in the lockfile:
+
+| Package | Version |
+| --- | --- |
+| `@gotipe/core` | 0.1.6 |
+| `@gotipe/collaboration` | 0.1.1 |
+| `@gotipe/wasm` | 0.1.2 |
+| `@gotipe/markdown` | 0.1.3 |
+
+`npm start` prints the merged Markdown and the location of a fresh `output/demo-*` directory. That directory contains `saved-state.json` and `report.json`. The example reads its saved state back from disk; the final report includes block IDs, operation authors and local document revisions. Tests write their observations under a separate `output/tests-*` directory.
+
+## Follow the state
+
+1. Parse the Markdown fixture once and give both editors that same baseline, including its block IDs.
+2. Open each editor with `engine: "wasm"` and `editable: false`. Replay its saved updates with `applyCollaborationState` before enabling input.
+3. Alice edits while disconnected from Bob. The host writes her original baseline, generation and full CRDT state to a JSON file.
+4. Destroy Alice's editor. Read the file and restore it under a fresh peer ID. The old operations retain their original identities; new operations use the new identity.
+5. Alice and Bob exchange updates. Compare all block fields and the complete decoded CRDT state. Deliver an update again and verify it changes nothing.
+6. Save and reopen the merged state once more.
+
+The resulting paragraph contains all three additions:
+
+```md
+Draft: Привет 👋 | Alice offline | Bob offline | Alice resumed
+```
+
+The checklist and original block IDs remain. The deterministic `seed-*` IDs are for this fixture's assertions. Do not copy the fixture's ID generator into independent clients: create an application's initial document once and preserve that baseline.
+
+## Read the code
+
+- [`replica.mjs`](replica.mjs) creates the editor, replays saved updates and captures a complete state without replacing the original baseline with `getJSON()`.
+- [`state-file.mjs`](state-file.mjs) performs the example's explicit JSON file write and read.
+- [`example.mjs`](example.mjs) runs the full two-peer sequence and checks its result.
+- [`tests/bootstrap.test.mjs`](tests/bootstrap.test.mjs) checks the startup, restoration and error boundaries.
+
+The nine tests cover an unchanged shared baseline, file restoration under a new peer ID, concurrent edits and duplicate delivery, stored child-before-parent records, incompatible active baselines, conflicting stored baselines, the generation boundary, JS-engine rejection, and observer/editor cleanup.
+
+## Boundaries that matter in an application
+
+**Document versions are local.** `getJSON().version` counts changes applied by that editor. It can differ between an author and a restored peer even when their blocks and CRDT state are identical. The example records those revisions separately. For duplicate delivery and errors on one editor, tests still require that editor's entire JSON, including its version, to remain unchanged.
+
+**The helper does not validate `generation`.** This example preserves the label in its file. Changing that label does not make `applyCollaborationState` reject otherwise compatible state. A real provider/server handshake or your own host protocol must enforce the document generation. This program does not test that server behavior.
+
+**Saving is explicit host code.** There is no autosave, cloud persistence or background sync. An error leaves this example's saved file unchanged because it does not save on that error path. This is not a general protection against saving an empty loading state. The file write has no fsync, atomic replacement, encryption, locking or concurrent-writer guarantee.
+
+**There is no editor UI here.** Editors remain unmounted. The example checks the editable flag and restored model before allowing its own programmatic edits, not keyboard, selection, layout or IME behavior. Cyrillic and an emoji are preserved while ASCII text is appended; this is not comprehensive Unicode editing coverage.
+
+**Collaboration needs WASM.** The negative test verifies the JS engine's `COLLABORATION_UNAVAILABLE` error. `PageEditor` uses the JS engine and is not a CRDT participant. Network transport, provider reconnect, authorization and server acknowledgement behavior are outside this example.
+
+All opened editors are explicitly destroyed. The failed-open path destroys its newly created editor in a catch block; that path is code-reviewed but does not have a separate runtime lifecycle assertion.
+
+## Continue with GoTipe
+
+- [Collaboration overview](https://gotipe.com/docs/collaboration/overview/)
+- [Offline edits and stored state](https://gotipe.com/docs/collaboration/offline/)
+- [Provider and generation changes](https://gotipe.com/docs/collaboration/provider/)
+- [GoTipe source](https://github.com/veniameen/gotipe)
+
+This example and its four dependencies are MIT-licensed. GoTipe's separate ready-made UI and theme packages have a [commercial license](https://gotipe.com/docs/resources/licensing/); they are not dependencies of this example. See [LICENSE](LICENSE).
+
+Maintainer disclosure: this is a GoTipe example. It was prepared with AI assistance and checked against the pinned published packages.
