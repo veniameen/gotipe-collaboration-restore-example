@@ -6,13 +6,17 @@ The useful distinction is between the document you render and the state you need
 
 ## Run
 
-Tested with Node **24.12.0** and npm **11.6.2**. From this directory:
+Use Git and Node.js **22.20.0 or later**. This example was tested with Node 22.20.0 (npm 10.9.3) and Node 24.12.0 (npm 11.6.2). From a terminal, clone the example and run it locally.
 
 ```sh
+git clone https://github.com/veniameen/gotipe-collaboration-restore-example.git
+cd gotipe-collaboration-restore-example
 npm ci --ignore-scripts --no-audit --no-fund
 npm test
 npm start
 ```
+
+`npm test` checks nine cases. On success, `npm start` prints `"status":"passed"` and `"operationCount":46`, followed by the merged Markdown. If a command fails, include that command, its first error and your `node --version` when you [ask for integration help](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml).
 
 No cloud account, API key, browser or running server is required. The four GoTipe dependencies are pinned in the lockfile:
 
