@@ -1,0 +1,10 @@
+[package]
+name = "gotipe-crdt-merge-example"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+gotipe-core = "=0.1.0"
+gotipe-crdt = "=0.1.0"

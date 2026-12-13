@@ -4,6 +4,8 @@ A small Node example for an application that already has a Markdown document and
 
 The useful distinction is between the document you render and the state you need to resume collaboration. Keep the original `baseline`, the stored CRDT updates and the host's `generation` together. Restore those updates before enabling input.
 
+[Try the Rust CRDT example](rust/README.md) to merge two offline edits and deliver both updates twice with Cargo alone.
+
 ## Run
 
 Use Git and Node.js **22.20.0 or later**. This example was tested with Node 22.20.0 (npm 10.9.3) and Node 24.12.0 (npm 11.6.2). From a terminal, clone the example and run it locally.
