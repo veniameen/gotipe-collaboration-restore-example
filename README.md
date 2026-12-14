@@ -1,10 +1,34 @@
-# GoTipe: restore a collaborative document before input
+# GoTipe collaborative editing in React, Node.js and Rust
 
-A small Node example for an application that already has a Markdown document and wants to resume shared editing. It creates two headless GoTipe WASM editors from one baseline, saves an offline edit to a file, reopens it under a new peer ID, and exchanges updates.
+[Try two editors in your browser](https://gotipe.com/docs/collaboration/overview/?utm_source=github&utm_medium=referral&utm_campaign=collaboration_restore_example). Type in both, then undo your change in the first. The other person's edit should stay in both editors.
+
+| What do you want to test? | Start here | What survives? |
+| --- | --- | --- |
+| Undo one person's edit | [React and Vite](react/README.md) | The other person's word stays. Reloading resets both editors. |
+| Restore a saved document | [Node.js](#run) | A new peer replays the saved edits from disk. |
+| Deliver the same updates twice | [Rust](rust/README.md) | The merged paragraph contains the deadline once. |
+
+Use this GitHub template for all three examples, or [get the standalone React ZIP from the guide](https://gotipe.com/docs/collaboration/provider/?utm_source=github&utm_medium=referral&utm_campaign=collaboration_restore_example#sync-two-react-editors-without-a-server). The examples run separately and use MIT packages. The browser demo above adds the commercial BlockEditor to display remote cursors.
+
+## Local undo in React
+
+From the repository root with Node.js 24 installed, run the following commands.
+
+```sh
+cd react
+npm ci --ignore-scripts --no-audit --no-fund
+npm run dev
+```
+
+Open the URL Vite prints. Alice and Bob start with `doors open`. In Alice’s editor, add a space and `at six` at the end. In Bob’s editor, type `Main` and a space at the beginning. Both editors should say `Main doors open at six`. Click Alice's text and press Ctrl+Z (Cmd+Z on macOS). Both now say `Main doors open`.
+
+The [React component](react/src/App.tsx) renders two editors on one page. They share the starting block ID, have different peer IDs and exchange operations in memory. There is no sync server or saved state. [Report what you saw](https://github.com/veniameen/gotipe/issues/new?template=example_result.yml&title=React%20local%20collaboration%20undo) with your browser and the text after undo. Reports are public. Leave out private data.
+
+## Restore a collaborative document before input
+
+To resume editing a shared Markdown document, the Node.js example creates two headless GoTipe WASM editors from one baseline, saves an offline edit to a file, reopens it under a new peer ID, and exchanges updates.
 
 The useful distinction is between the document you render and the state you need to resume collaboration. Keep the original `baseline`, the stored CRDT updates and the host's `generation` together. Restore those updates before enabling input.
-
-[Try the Rust CRDT example](rust/README.md) to merge two offline edits and deliver both updates twice with Cargo alone.
 
 ## Run
 
@@ -20,7 +44,7 @@ npm start
 
 `npm test` checks nine cases. On success, `npm start` prints `"status":"passed"` and `"operationCount":46`, followed by the merged Markdown. If a command fails, include that command, its first error and your `node --version` when you [ask for integration help](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml).
 
-No cloud account, API key, browser or running server is required. The four GoTipe dependencies are pinned in the lockfile:
+The Node.js example requires no cloud account, API key, browser or running server. Its lockfile pins four direct dependencies.
 
 | Package | Version |
 | --- | --- |
@@ -65,7 +89,7 @@ The nine tests cover an unchanged shared baseline, file restoration under a new 
 
 **Saving is explicit host code.** There is no autosave, cloud persistence or background sync. An error leaves this example's saved file unchanged because it does not save on that error path. This is not a general protection against saving an empty loading state. The file write has no fsync, atomic replacement, encryption, locking or concurrent-writer guarantee.
 
-**There is no editor UI here.** Editors remain unmounted. The example checks the editable flag and restored model before allowing its own programmatic edits, not keyboard, selection, layout or IME behavior. Cyrillic and an emoji are preserved while ASCII text is appended; this is not comprehensive Unicode editing coverage.
+**The Node.js example is headless.** Both Node.js editors stay unmounted. It checks the editable flag and restored model before allowing programmatic edits. Keyboard, selection, layout and IME behavior are outside the Node.js tests. Cyrillic and an emoji are preserved while ASCII text is appended; this is not comprehensive Unicode editing coverage.
 
 **Collaboration needs WASM.** The negative test verifies the JS engine's `COLLABORATION_UNAVAILABLE` error. `PageEditor` uses the JS engine and is not a CRDT participant. Network transport, provider reconnect, authorization and server acknowledgement behavior are outside this example.
 
@@ -78,6 +102,6 @@ All opened editors are explicitly destroyed. The failed-open path destroys its n
 - [Provider and generation changes](https://gotipe.com/docs/collaboration/provider/)
 - [GoTipe source](https://github.com/veniameen/gotipe)
 
-This example and its four dependencies are MIT-licensed. GoTipe's separate ready-made UI and theme packages have a [commercial license](https://gotipe.com/docs/resources/licensing/); they are not dependencies of this example. See [LICENSE](LICENSE).
+The repository and the four direct GoTipe dependencies of the Node.js example are MIT-licensed. GoTipe's separate ready-made UI and theme packages have a [commercial license](https://gotipe.com/docs/resources/licensing/); they are not dependencies of these projects. See [LICENSE](LICENSE).
 
 Maintainer disclosure: this is a GoTipe example. It was prepared with AI assistance and checked against the pinned published packages.
