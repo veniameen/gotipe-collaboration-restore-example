@@ -1,6 +1,6 @@
 # GoTipe collaborative editing in React, Node.js and Rust
 
-[Try two editors in your browser](https://gotipe.com/docs/collaboration/overview/?utm_source=github&utm_medium=referral&utm_campaign=collaboration_restore_example). Type in both, then undo your change in the first. The other person's edit should stay in both editors.
+[Try two editors in your browser](https://gotipe.com/examples/react-collaboration/). Alice and Bob share a paragraph. After they both type, Undo in Alice’s editor leaves Bob’s change in place.
 
 | What do you want to test? | Start here | What survives? |
 | --- | --- | --- |
@@ -8,7 +8,7 @@
 | Restore a saved document | [Node.js](#run) | A new peer replays the saved edits from disk. |
 | Deliver the same updates twice | [Rust](rust/README.md) | The merged paragraph contains the deadline once. |
 
-Use this GitHub template for all three examples, or [get the standalone React ZIP from the guide](https://gotipe.com/docs/collaboration/provider/?utm_source=github&utm_medium=referral&utm_campaign=collaboration_restore_example#sync-two-react-editors-without-a-server). The examples run separately and use MIT packages. The browser demo above adds the commercial BlockEditor to display remote cursors.
+Use this GitHub template for all three examples, or [get the standalone React ZIP from the guide](https://gotipe.com/docs/collaboration/provider/?utm_source=github&utm_medium=referral&utm_campaign=collaboration_restore_example#sync-two-react-editors-without-a-server). Each example runs on its own and uses MIT packages. The separate [remote cursor demo](https://gotipe.com/docs/collaboration/overview/?utm_source=github&utm_medium=referral&utm_campaign=collaboration_restore_example) uses the commercial BlockEditor.
 
 ## Local undo in React
 
@@ -20,7 +20,14 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm run dev
 ```
 
-Open the URL Vite prints. Alice and Bob start with `doors open`. In Alice’s editor, add a space and `at six` at the end. In Bob’s editor, type `Main` and a space at the beginning. Both editors should say `Main doors open at six`. Click Alice's text and press Ctrl+Z (Cmd+Z on macOS). Both now say `Main doors open`.
+Open the URL Vite prints. Alice and Bob start with `doors open`. In Alice’s editor, add a space and `at six` at the end. In Bob’s editor, type `Main` and a space at the beginning. Both editors should say `Main doors open at six`.
+
+Each editor has its own undo history. Choose where to press Ctrl+Z (Cmd+Z on macOS).
+
+- Click Alice’s text first and both editors show `Main doors open` after Undo.
+- Leave the cursor in Bob’s editor and both show `doors open at six` after Undo.
+
+Reload and repeat the edits to try the other case. [See the walkthrough of both outcomes](https://gotipe.hashnode.dev/gotipe-react-collaborative-editor-undo).
 
 The [React component](react/src/App.tsx) renders two editors on one page. They share the starting block ID, have different peer IDs and exchange operations in memory. There is no sync server or saved state. [Report what you saw](https://github.com/veniameen/gotipe/issues/new?template=example_result.yml&title=React%20local%20collaboration%20undo) with your browser and the text after undo. Reports are public. Leave out private data.
 
