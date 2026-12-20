@@ -64,6 +64,11 @@ The key belongs on the component that creates **both** editors.
   them. Switch the ID and body together after the requested note loads. A new
   ID starts a fresh local session. The bridge does not save either note.
 
+To keep edits across switches, see [Keep edits across reloads](https://gotipe.com/docs/collaboration/offline/#keep-edits-across-reloads).
+For a small note, let one replica save the full state under the note's own key.
+Check the close result before changing the React key. If the write fails, keep
+the current note open so the person editing it can retry.
+
 Try two disposable notes. Add a word in the agenda, let your app render it
 again and check that the word stays. Open the minutes and press Undo in Alice's
 editor. Both editors should still show the minutes. Type in Bob's editor and
