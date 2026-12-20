@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | Undo one person's edit | [React and Vite](react/README.md) | The other person's word stays. Reloading resets both editors. |
 | Switch from one note to another | [React document keys](react/README.md#switch-documents-in-your-react-app) | Ordinary renders keep edits. Switching notes starts a fresh undo history for both editors. |
+| Return to a note after Undo | [Two notes in one tab](react/README.md#keep-edits-across-note-switches) | Bob’s word survives Alice’s Undo, a switch and a reload. The local example uses session storage. |
 | Restore a saved document | [Node.js](#run) | A new peer replays the saved edits from disk. |
 | Deliver the same updates twice | [Rust](rust/README.md) | The merged paragraph contains the deadline once. |
 
