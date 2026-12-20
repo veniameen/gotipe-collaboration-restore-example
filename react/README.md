@@ -25,7 +25,59 @@ distinct peer ID and undo history. The local bridge exchanges operations in memo
 The React adapter draws each document. Reloading discards the edits.
 
 The [provider guide](https://gotipe.com/docs/collaboration/provider/#sync-two-react-editors-without-a-server)
-supplies `src/App.tsx`, `src/main.tsx` and `vite.config.ts`. If the example fails,
-[report the result](https://github.com/veniameen/gotipe/issues/new?template=example_result.yml&title=React%20local%20collaboration%20undo).
-Include your Node and browser versions, the step and the observed behavior. Leave out
-private data. The example uses the MIT packages and was prepared with AI assistance.
+supplies `src/App.tsx`, `src/main.tsx` and `vite.config.ts`.
+
+## Switch documents in your React app
+
+Suppose you edit the agenda, open the minutes and press Undo. An edit from
+the agenda should never appear in the minutes. The two hooks read their
+starting document once. Changing the content prop alone keeps both editors
+and their undo histories alive.
+
+In `src/App.tsx`, replace **only** the line `export default function App() {`
+with the following lines. Leave the existing `const options` line and the rest
+of the function in place.
+
+```tsx
+type Note = { id: string; initial: import("@gotipe/core").Document };
+
+export default function App() {
+  return <DocumentPair id="sample" initial={content} />;
+}
+
+export function DocumentPair({ id, initial }: Note) {
+  return <Editors key={id} content={initial} />;
+}
+
+function Editors({ content }: { content: Note["initial"] }) {
+```
+
+The original demo still runs. In your app, import `{ DocumentPair }` from
+`./App` and render `<DocumentPair id={note.id} initial={note.body} />` with
+one loaded [GoTipe document](https://gotipe.com/docs/concepts/document-model/).
+Use the document ID as the key. Both notes can have a block named `intro`.
+The key belongs on the component that creates **both** editors.
+
+- Keep the ID stable during typing and ordinary renders. A fresh object with
+  the same ID leaves the current edits alone.
+- Before switching, save the current edits in your app or ask before discarding
+  them. Switch the ID and body together after the requested note loads. A new
+  ID starts a fresh local session. The bridge does not save either note.
+
+Try two disposable notes. Add a word in the agenda, let your app render it
+again and check that the word stays. Open the minutes and press Undo in Alice's
+editor. Both editors should still show the minutes. Type in Bob's editor and
+check that Alice sees the change.
+
+## Get help
+
+- [Report the sample result](https://github.com/veniameen/gotipe/issues/new?template=example_result.yml&title=React%20local%20collaboration%20undo).
+  Which editor had focus? Include the words left after Undo and your browser and Node versions.
+- [Ask about your own React app](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml&title=React%20collaboration).
+  Tell us which edit should survive Undo. For example, should a teammate's correction stay
+  when you undo your last sentence? You can ask before installing. If you tried it in your app,
+  tell us what worked or where you got stuck.
+
+GitHub issues are public. Omit private text, paths and credentials. Use invented examples.
+
+The example uses the MIT packages and was prepared with AI assistance.

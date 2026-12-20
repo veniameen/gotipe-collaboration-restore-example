@@ -5,6 +5,7 @@
 | What do you want to test? | Start here | What survives? |
 | --- | --- | --- |
 | Undo one person's edit | [React and Vite](react/README.md) | The other person's word stays. Reloading resets both editors. |
+| Switch from one note to another | [React document keys](react/README.md#switch-documents-in-your-react-app) | Ordinary renders keep edits. Switching notes starts a fresh undo history for both editors. |
 | Restore a saved document | [Node.js](#run) | A new peer replays the saved edits from disk. |
 | Deliver the same updates twice | [Rust](rust/README.md) | The merged paragraph contains the deadline once. |
 
@@ -30,6 +31,8 @@ Each editor has its own undo history. Choose where to press Ctrl+Z (Cmd+Z on mac
 Reload and repeat the edits to try the other case. [See the walkthrough of both outcomes](https://gotipe.hashnode.dev/gotipe-react-collaborative-editor-undo).
 
 The [React component](react/src/App.tsx) renders two editors on one page. They share the starting block ID, have different peer IDs and exchange operations in memory. There is no sync server or saved state. [Report what you saw](https://github.com/veniameen/gotipe/issues/new?template=example_result.yml&title=React%20local%20collaboration%20undo) with your browser and the text after undo. Reports are public. Leave out private data.
+
+If your app changes documents, [key the pair by document ID](react/README.md#switch-documents-in-your-react-app). Save or explicitly discard edits before switching. [Ask about an integration](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml&title=React%20collaboration) with an invented example. Describe which edit should stay and which one you expected to undo. Omit private data.
 
 ## Restore a collaborative document before input
 
